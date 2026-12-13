@@ -1,15 +1,23 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-export const CHAIR_MODEL_URL = '/assets/models/furniture/Chair_Green-v2.glb';
-export const WARD_BED_MODEL_URL = '/assets/models/furniture/WardBed5K-v1.glb';
+export const CHAIR_MODEL_URL = '/assets/models/furniture/Chair_Green-v2-v2.glb';
+export const WARD_BED_MODEL_URL = '/assets/models/furniture/WardBed5K-v1-v9.glb';
 export const GODDESS_STATUE_MODEL_URL = '/assets/models/furniture/goddess_statue10K-v1.glb';
-export const OFFICE_DESK_MODEL_URL = '/assets/models/furniture/office_desk_2K-v1.glb';
+export const OFFICE_DESK_MODEL_URL = '/assets/models/furniture/office_desk_2K-v1-v8.glb';
+export const BUNK_BED_MODEL_URL = '/assets/models/furniture/bunk_bed-v2.glb';
+export const DRIP_STAND_MODEL_URL = '/assets/models/furniture/drip_stand-v2.glb';
+export const EXECUTIVE_CHAIR_MODEL_URL = '/assets/models/furniture/executive_chair_v1-v3.glb';
+export const HOSPITAL_TROLLEY_MODEL_URL = '/assets/models/furniture/hospital_trolley-v1-v6.glb';
+export const NIGHTSTAND_MODEL_URL = '/assets/models/furniture/nightstand-v1-v7.glb';
+export const OLD_BATH_MODEL_URL = '/assets/models/furniture/old_bath-v1.glb';
+export const OLD_PHONE_MODEL_URL = '/assets/models/furniture/old_phone-v3.glb';
 
 export interface ModelNormalizeOptions {
   targetHeight?: number;
   targetFootprint?: number;
   maxFootprint?: number;
+  rotateY?: number;
   albedoScale?: number;
   maxEnvMapIntensity?: number;
   maxAnisotropy?: number;
@@ -43,7 +51,56 @@ export const DEFAULT_GODDESS_STATUE_OPTIONS: ModelNormalizeOptions = {
 };
 
 export const DEFAULT_OFFICE_DESK_OPTIONS: ModelNormalizeOptions = {
-  targetHeight: 0.82,
+  targetHeight: 0.76,
+  albedoScale: 0.88,
+  maxEnvMapIntensity: 0.72,
+  maxAnisotropy: 4,
+};
+
+export const DEFAULT_BUNK_BED_OPTIONS: ModelNormalizeOptions = {
+  targetHeight: 1.9,
+  albedoScale: 0.88,
+  maxEnvMapIntensity: 0.72,
+  maxAnisotropy: 4,
+};
+
+export const DEFAULT_DRIP_STAND_OPTIONS: ModelNormalizeOptions = {
+  targetHeight: 2.1,
+  albedoScale: 0.88,
+  maxEnvMapIntensity: 0.75,
+  maxAnisotropy: 4,
+};
+
+export const DEFAULT_EXECUTIVE_CHAIR_OPTIONS: ModelNormalizeOptions = {
+  targetHeight: 1.12,
+  albedoScale: 0.88,
+  maxEnvMapIntensity: 0.72,
+  maxAnisotropy: 4,
+};
+
+export const DEFAULT_HOSPITAL_TROLLEY_OPTIONS: ModelNormalizeOptions = {
+  targetHeight: 0.91,
+  albedoScale: 0.88,
+  maxEnvMapIntensity: 0.75,
+  maxAnisotropy: 4,
+};
+
+export const DEFAULT_NIGHTSTAND_OPTIONS: ModelNormalizeOptions = {
+  targetHeight: 0.64,
+  albedoScale: 0.88,
+  maxEnvMapIntensity: 0.72,
+  maxAnisotropy: 4,
+};
+
+export const DEFAULT_OLD_BATH_OPTIONS: ModelNormalizeOptions = {
+  targetFootprint: 1.72,
+  albedoScale: 0.88,
+  maxEnvMapIntensity: 0.74,
+  maxAnisotropy: 4,
+};
+
+export const DEFAULT_OLD_PHONE_OPTIONS: ModelNormalizeOptions = {
+  targetFootprint: 0.26,
   albedoScale: 0.88,
   maxEnvMapIntensity: 0.72,
   maxAnisotropy: 4,
@@ -83,6 +140,10 @@ function normalizeModelTemplate(
 ): ModelTemplate {
   const wrapper = new THREE.Group();
   wrapper.add(rawScene);
+
+  if (options.rotateY) {
+    rawScene.rotation.y += options.rotateY;
+  }
 
   rawScene.updateMatrixWorld(true);
   const rawBox = new THREE.Box3().setFromObject(rawScene);
@@ -182,5 +243,12 @@ export function preloadHospitalModels(): Promise<void> {
     loadModelTemplate(WARD_BED_MODEL_URL, DEFAULT_WARD_BED_OPTIONS),
     loadModelTemplate(GODDESS_STATUE_MODEL_URL, DEFAULT_GODDESS_STATUE_OPTIONS),
     loadModelTemplate(OFFICE_DESK_MODEL_URL, DEFAULT_OFFICE_DESK_OPTIONS),
+    loadModelTemplate(BUNK_BED_MODEL_URL, DEFAULT_BUNK_BED_OPTIONS),
+    loadModelTemplate(DRIP_STAND_MODEL_URL, DEFAULT_DRIP_STAND_OPTIONS),
+    loadModelTemplate(EXECUTIVE_CHAIR_MODEL_URL, DEFAULT_EXECUTIVE_CHAIR_OPTIONS),
+    loadModelTemplate(HOSPITAL_TROLLEY_MODEL_URL, DEFAULT_HOSPITAL_TROLLEY_OPTIONS),
+    loadModelTemplate(NIGHTSTAND_MODEL_URL, DEFAULT_NIGHTSTAND_OPTIONS),
+    loadModelTemplate(OLD_BATH_MODEL_URL, DEFAULT_OLD_BATH_OPTIONS),
+    loadModelTemplate(OLD_PHONE_MODEL_URL, DEFAULT_OLD_PHONE_OPTIONS),
   ]).then(() => undefined);
 }

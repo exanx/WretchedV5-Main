@@ -40,16 +40,30 @@ import {
   ProceduralTextureSet,
 } from './textures';
 import {
+  BUNK_BED_MODEL_URL,
   CHAIR_MODEL_URL,
+  DEFAULT_BUNK_BED_OPTIONS,
   DEFAULT_CHAIR_OPTIONS,
+  DEFAULT_DRIP_STAND_OPTIONS,
+  DEFAULT_EXECUTIVE_CHAIR_OPTIONS,
   DEFAULT_GODDESS_STATUE_OPTIONS,
+  DEFAULT_HOSPITAL_TROLLEY_OPTIONS,
+  DEFAULT_NIGHTSTAND_OPTIONS,
   DEFAULT_OFFICE_DESK_OPTIONS,
+  DEFAULT_OLD_BATH_OPTIONS,
+  DEFAULT_OLD_PHONE_OPTIONS,
   DEFAULT_WARD_BED_OPTIONS,
+  DRIP_STAND_MODEL_URL,
+  EXECUTIVE_CHAIR_MODEL_URL,
   getLoadedModelSync,
   GODDESS_STATUE_MODEL_URL,
+  HOSPITAL_TROLLEY_MODEL_URL,
   instantiateModelClone,
   loadModelTemplate,
+  NIGHTSTAND_MODEL_URL,
   OFFICE_DESK_MODEL_URL,
+  OLD_BATH_MODEL_URL,
+  OLD_PHONE_MODEL_URL,
   WARD_BED_MODEL_URL,
 } from './modelRegistry';
 import { FloorSurface, InteractableKind, ZoneId } from './types';
@@ -2043,8 +2057,8 @@ export function buildZoneWorld(
     root.add(g);
 
     if (addCol) {
-      const halfW = Math.abs(Math.cos(rotY)) * 0.84 + Math.abs(Math.sin(rotY)) * 0.45;
-      const halfD = Math.abs(Math.sin(rotY)) * 0.84 + Math.abs(Math.cos(rotY)) * 0.45;
+      const halfW = Math.abs(Math.cos(rotY)) * 0.78 + Math.abs(Math.sin(rotY)) * 0.42;
+      const halfD = Math.abs(Math.sin(rotY)) * 0.78 + Math.abs(Math.cos(rotY)) * 0.42;
       colliders.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD, active: true });
     }
 
@@ -2056,12 +2070,12 @@ export function buildZoneWorld(
     }
 
     const fallback = new THREE.Group();
-    const top = new THREE.Mesh(track(new THREE.BoxGeometry(1.78, 0.08, 0.86)), matWood);
-    top.position.y = 0.78;
-    const legL = new THREE.Mesh(track(new THREE.BoxGeometry(0.45, 0.74, 0.78)), matDarkMetal);
-    legL.position.set(-0.62, 0.37, 0);
-    const legR = new THREE.Mesh(track(new THREE.BoxGeometry(0.45, 0.74, 0.78)), matDarkMetal);
-    legR.position.set(0.62, 0.37, 0);
+    const top = new THREE.Mesh(track(new THREE.BoxGeometry(1.54, 0.06, 0.82)), matWood);
+    top.position.y = 0.73;
+    const legL = new THREE.Mesh(track(new THREE.BoxGeometry(0.42, 0.7, 0.76)), matDarkMetal);
+    legL.position.set(-0.54, 0.35, 0);
+    const legR = new THREE.Mesh(track(new THREE.BoxGeometry(0.42, 0.7, 0.76)), matDarkMetal);
+    legR.position.set(0.54, 0.35, 0);
     fallback.add(top, legL, legR);
     g.add(fallback);
 
@@ -2117,6 +2131,41 @@ export function buildZoneWorld(
     return g;
   };
 
+  const addExecutiveChair = (x: number, z: number, rotY = 0, baseY = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, baseY, z);
+    g.rotation.y = rotY;
+    root.add(g);
+
+    const shadowOpts = { castShadow: !isSoftwareGl, receiveShadow: !isSoftwareGl };
+    const cachedTemplate = getLoadedModelSync(EXECUTIVE_CHAIR_MODEL_URL);
+    if (cachedTemplate) {
+      g.add(instantiateModelClone(cachedTemplate, shadowOpts));
+      return g;
+    }
+
+    const fallback = new THREE.Group();
+    const seat = new THREE.Mesh(track(new THREE.BoxGeometry(0.6, 0.08, 0.56)), matMahogany);
+    seat.position.y = 0.48;
+    const back = new THREE.Mesh(track(new THREE.BoxGeometry(0.56, 0.64, 0.08)), matMahogany);
+    back.position.set(0, 0.8, -0.25);
+    const stem = new THREE.Mesh(track(new THREE.CylinderGeometry(0.03, 0.035, 0.44, 8)), matDarkMetal);
+    stem.position.y = 0.22;
+    fallback.add(seat, back, stem);
+    g.add(fallback);
+
+    void loadModelTemplate(EXECUTIVE_CHAIR_MODEL_URL, DEFAULT_EXECUTIVE_CHAIR_OPTIONS).then((tpl) => {
+      if (!tpl || zoneDisposed) return;
+      g.remove(fallback);
+      fallback.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+      });
+      g.add(instantiateModelClone(tpl, shadowOpts));
+    });
+
+    return g;
+  };
+
   const addWaitingBench = (x: number, z: number, rotY = 0, len = 2.0) => {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
@@ -2153,6 +2202,16 @@ export function buildZoneWorld(
     const g = new THREE.Group();
     g.position.set(x, y, z);
     g.rotation.y = rotY;
+    root.add(g);
+
+    const shadowOpts = { castShadow: !isSoftwareGl, receiveShadow: !isSoftwareGl };
+    const cachedTemplate = getLoadedModelSync(OLD_PHONE_MODEL_URL);
+    if (cachedTemplate) {
+      g.add(instantiateModelClone(cachedTemplate, shadowOpts));
+      return g;
+    }
+
+    const fallback = new THREE.Group();
     const base = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 0.09, 0.2)), matDarkMetal);
     base.position.y = 0.045;
     const dial = new THREE.Mesh(track(new THREE.CylinderGeometry(0.052, 0.052, 0.02, 12)), matStainless);
@@ -2160,8 +2219,19 @@ export function buildZoneWorld(
     dial.rotation.x = 0.45;
     const handset = new THREE.Mesh(track(new THREE.BoxGeometry(0.22, 0.04, 0.05)), matDarkMetal);
     handset.position.set(0, 0.125, -0.045);
-    g.add(base, dial, handset);
-    root.add(g);
+    fallback.add(base, dial, handset);
+    g.add(fallback);
+
+    void loadModelTemplate(OLD_PHONE_MODEL_URL, DEFAULT_OLD_PHONE_OPTIONS).then((tpl) => {
+      if (!tpl || zoneDisposed) return;
+      g.remove(fallback);
+      fallback.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+      });
+      g.add(instantiateModelClone(tpl, shadowOpts));
+    });
+
+    return g;
   };
 
   const addServiceBell = (x: number, y: number, z: number) => {
@@ -3420,21 +3490,54 @@ export function buildZoneWorld(
     );
   };
 
-  const addNightstand = (x: number, z: number, rotY = 0) => {
+  const addNightstand = (x: number, z: number, rotY = 0, useWardModel = true) => {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.rotation.y = rotY;
-    const body = new THREE.Mesh(track(new THREE.BoxGeometry(0.48, 0.72, 0.44)), matCreamPanel);
-    body.position.y = 0.36;
-    const top = new THREE.Mesh(track(new THREE.BoxGeometry(0.52, 0.04, 0.48)), matMahogany);
-    top.position.y = 0.74;
-    const pitcher = new THREE.Mesh(track(new THREE.CylinderGeometry(0.055, 0.068, 0.18, 10)), matStainless);
-    pitcher.position.set(-0.09, 0.85, 0);
-    const chart = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 0.015, 0.24)), matPaper);
-    chart.position.set(0.1, 0.77, 0.03);
-    g.add(body, top, pitcher, chart);
     root.add(g);
-    colliders.push({ minX: x - 0.28, maxX: x + 0.28, minZ: z - 0.28, maxZ: z + 0.28, active: true });
+
+    const colHalf = useWardModel ? 0.3 : 0.28;
+    colliders.push({ minX: x - colHalf, maxX: x + colHalf, minZ: z - colHalf, maxZ: z + colHalf, active: true });
+
+    const shadowOpts = { castShadow: !isSoftwareGl, receiveShadow: !isSoftwareGl };
+    if (useWardModel) {
+      const cachedTemplate = getLoadedModelSync(NIGHTSTAND_MODEL_URL);
+      if (cachedTemplate) {
+        g.add(instantiateModelClone(cachedTemplate, shadowOpts));
+        return g;
+      }
+    }
+
+    const fallback = new THREE.Group();
+    const body = new THREE.Mesh(
+      track(new THREE.BoxGeometry(useWardModel ? 0.54 : 0.48, useWardModel ? 0.6 : 0.72, useWardModel ? 0.54 : 0.44)),
+      matCreamPanel
+    );
+    body.position.y = useWardModel ? 0.3 : 0.36;
+    const top = new THREE.Mesh(
+      track(new THREE.BoxGeometry(useWardModel ? 0.58 : 0.52, 0.04, useWardModel ? 0.58 : 0.48)),
+      matMahogany
+    );
+    top.position.y = useWardModel ? 0.62 : 0.74;
+    const pitcher = new THREE.Mesh(track(new THREE.CylinderGeometry(0.055, 0.068, 0.18, 10)), matStainless);
+    pitcher.position.set(-0.09, useWardModel ? 0.73 : 0.85, 0);
+    const chart = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 0.015, 0.24)), matPaper);
+    chart.position.set(0.1, useWardModel ? 0.65 : 0.77, 0.03);
+    fallback.add(body, top, pitcher, chart);
+    g.add(fallback);
+
+    if (useWardModel) {
+      void loadModelTemplate(NIGHTSTAND_MODEL_URL, DEFAULT_NIGHTSTAND_OPTIONS).then((tpl) => {
+        if (!tpl || zoneDisposed) return;
+        g.remove(fallback);
+        fallback.traverse((obj) => {
+          if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+        });
+        g.add(instantiateModelClone(tpl, shadowOpts));
+      });
+    }
+
+    return g;
   };
 
   const addPrivacyCurtainDivider = (x: number, z: number, length = 2.6, rotY = 0) => {
@@ -3627,6 +3730,52 @@ export function buildZoneWorld(
     return g;
   };
 
+  const addBunkBed = (x: number, z: number, rotY = 0, addCol = true) => {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    root.add(g);
+
+    if (addCol) {
+      const halfW = Math.abs(Math.cos(rotY)) * 1.15 + Math.abs(Math.sin(rotY)) * 0.86;
+      const halfD = Math.abs(Math.sin(rotY)) * 1.15 + Math.abs(Math.cos(rotY)) * 0.86;
+      colliders.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD, active: true });
+    }
+
+    const shadowOpts = { castShadow: !isSoftwareGl, receiveShadow: !isSoftwareGl };
+    const cachedTemplate = getLoadedModelSync(BUNK_BED_MODEL_URL);
+    if (cachedTemplate) {
+      g.add(instantiateModelClone(cachedTemplate, shadowOpts));
+      return g;
+    }
+
+    const fallback = new THREE.Group();
+    for (const bx of [-1.08, 1.08]) {
+      for (const bz of [-0.76, 0.76]) {
+        const post = new THREE.Mesh(track(new THREE.BoxGeometry(0.06, 1.9, 0.06)), matDarkMetal);
+        post.position.set(bx, 0.95, bz);
+        fallback.add(post);
+      }
+    }
+    for (const by of [0.5, 1.46]) {
+      const bunk = new THREE.Mesh(track(new THREE.BoxGeometry(2.2, 0.14, 1.48)), matTeal);
+      bunk.position.y = by;
+      fallback.add(bunk);
+    }
+    g.add(fallback);
+
+    void loadModelTemplate(BUNK_BED_MODEL_URL, DEFAULT_BUNK_BED_OPTIONS).then((tpl) => {
+      if (!tpl || zoneDisposed) return;
+      g.remove(fallback);
+      fallback.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+      });
+      g.add(instantiateModelClone(tpl, shadowOpts));
+    });
+
+    return g;
+  };
+
   // Clinical Examination Couch for Doctor Consultation Rooms (vinyl cushion, inclined headrest & paper roll)
   const addExamCouch = (x: number, z: number, rotY = 0) => {
     const g = new THREE.Group();
@@ -3692,6 +3841,50 @@ export function buildZoneWorld(
     return g;
   };
 
+  const addHospitalTrolley = (x: number, z: number, rotY = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    root.add(g);
+
+    const halfW = Math.abs(Math.cos(rotY)) * 0.54 + Math.abs(Math.sin(rotY)) * 0.32;
+    const halfD = Math.abs(Math.sin(rotY)) * 0.54 + Math.abs(Math.cos(rotY)) * 0.32;
+    colliders.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD, active: true });
+
+    const shadowOpts = { castShadow: !isSoftwareGl, receiveShadow: !isSoftwareGl };
+    const cachedTemplate = getLoadedModelSync(HOSPITAL_TROLLEY_MODEL_URL);
+    if (cachedTemplate) {
+      g.add(instantiateModelClone(cachedTemplate, shadowOpts));
+      return g;
+    }
+
+    const fallback = new THREE.Group();
+    for (const sx of [-0.46, 0.46]) {
+      for (const sz of [-0.24, 0.24]) {
+        const post = new THREE.Mesh(track(new THREE.CylinderGeometry(0.018, 0.018, 0.88, 6)), matStainless);
+        post.position.set(sx, 0.44, sz);
+        fallback.add(post);
+      }
+    }
+    for (const sy of [0.24, 0.82]) {
+      const shelf = new THREE.Mesh(track(new THREE.BoxGeometry(1.0, 0.04, 0.54)), matStainless);
+      shelf.position.y = sy;
+      fallback.add(shelf);
+    }
+    g.add(fallback);
+
+    void loadModelTemplate(HOSPITAL_TROLLEY_MODEL_URL, DEFAULT_HOSPITAL_TROLLEY_OPTIONS).then((tpl) => {
+      if (!tpl || zoneDisposed) return;
+      g.remove(fallback);
+      fallback.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+      });
+      g.add(instantiateModelClone(tpl, shadowOpts));
+    });
+
+    return g;
+  };
+
   // Wheeled Cardiology ECG Monitor Cart (Doctor Room 4)
   const addEcgCart = (x: number, z: number, rotY = 0) => {
     const g = new THREE.Group();
@@ -3737,17 +3930,39 @@ export function buildZoneWorld(
     root.add(rail);
   };
 
-  const addIvStand = (x: number, z: number) => {
+  const addIvStand = (x: number, z: number, rotY = 0) => {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    root.add(g);
+
+    const shadowOpts = { castShadow: !isSoftwareGl, receiveShadow: !isSoftwareGl };
+    const cachedTemplate = getLoadedModelSync(DRIP_STAND_MODEL_URL);
+    if (cachedTemplate) {
+      g.add(instantiateModelClone(cachedTemplate, shadowOpts));
+      return g;
+    }
+
+    const fallback = new THREE.Group();
     const base = new THREE.Mesh(track(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 6)), matDarkMetal);
     base.position.y = 0.03;
-    const pole = new THREE.Mesh(track(new THREE.CylinderGeometry(0.02, 0.02, 1.95, 6)), matStainless);
-    pole.position.y = 1.0;
+    const pole = new THREE.Mesh(track(new THREE.CylinderGeometry(0.02, 0.02, 2.1, 6)), matStainless);
+    pole.position.y = 1.07;
     const bag = new THREE.Mesh(track(new THREE.BoxGeometry(0.12, 0.22, 0.06)), matPaper);
-    bag.position.set(0.12, 1.72, 0);
-    g.add(base, pole, bag);
-    root.add(g);
+    bag.position.set(0.12, 1.88, 0);
+    fallback.add(base, pole, bag);
+    g.add(fallback);
+
+    void loadModelTemplate(DRIP_STAND_MODEL_URL, DEFAULT_DRIP_STAND_OPTIONS).then((tpl) => {
+      if (!tpl || zoneDisposed) return;
+      g.remove(fallback);
+      fallback.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+      });
+      g.add(instantiateModelClone(tpl, shadowOpts));
+    });
+
+    return g;
   };
 
   const addWheelchair = (x: number, z: number, rotY = 0) => {
@@ -3776,17 +3991,39 @@ export function buildZoneWorld(
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.rotation.y = rotY;
+    root.add(g);
+
+    const halfW = Math.abs(Math.cos(rotY)) * 0.88 + Math.abs(Math.sin(rotY)) * 0.42;
+    const halfD = Math.abs(Math.sin(rotY)) * 0.88 + Math.abs(Math.cos(rotY)) * 0.42;
+    colliders.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD, active: true });
+
+    const shadowOpts = { castShadow: !isSoftwareGl, receiveShadow: !isSoftwareGl };
+    const cachedTemplate = getLoadedModelSync(OLD_BATH_MODEL_URL);
+    if (cachedTemplate) {
+      g.add(instantiateModelClone(cachedTemplate, shadowOpts));
+      return g;
+    }
+
+    const fallback = new THREE.Group();
     const tubOuter = new THREE.Mesh(track(new THREE.BoxGeometry(1.72, 0.62, 0.86)), matTapeLabel);
     tubOuter.position.y = 0.31;
     const tubInner = new THREE.Mesh(track(new THREE.BoxGeometry(1.52, 0.14, 0.66)), matCobalt);
     tubInner.position.y = 0.58;
     const faucet = new THREE.Mesh(track(new THREE.CylinderGeometry(0.03, 0.03, 0.26, 8)), matStainless);
     faucet.position.set(-0.75, 0.72, 0);
-    g.add(tubOuter, tubInner, faucet);
-    root.add(g);
-    const halfW = Math.abs(Math.cos(rotY)) * 0.88 + Math.abs(Math.sin(rotY)) * 0.45;
-    const halfD = Math.abs(Math.sin(rotY)) * 0.88 + Math.abs(Math.cos(rotY)) * 0.45;
-    colliders.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD, active: true });
+    fallback.add(tubOuter, tubInner, faucet);
+    g.add(fallback);
+
+    void loadModelTemplate(OLD_BATH_MODEL_URL, DEFAULT_OLD_BATH_OPTIONS).then((tpl) => {
+      if (!tpl || zoneDisposed) return;
+      g.remove(fallback);
+      fallback.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+      });
+      g.add(instantiateModelClone(tpl, shadowOpts));
+    });
+
+    return g;
   };
 
   const addBathroomFixture = (x: number, z: number, rotY = 0) => {
@@ -5398,7 +5635,7 @@ export function buildZoneWorld(
     addRoomPlaque(12.5, 2.78, 13.48, 0, 'SECURITY');
     addDesk(12.3, 15.1, -Math.PI / 2, true);
     addChair(12.95, 15.1, -Math.PI / 2);
-    addRotaryPhone(12.2, 0.83, 14.8, 0.25);
+    addRotaryPhone(12.2, 0.77, 14.8, 0.25);
     addFilingCabinet(13.55, 16.1, Math.PI);
     addWallCorkboard(13.88, 1.85, 14.9, -Math.PI / 2, 1.1, 0.78, 50);
     addCeilingVent(12.5, 14.3);
@@ -5676,6 +5913,8 @@ export function buildZoneWorld(
     addWaitingBench(4.5, 15.6, Math.PI, 2.8);
     addWaitingBench(-10.4, 15.6, Math.PI / 2, 2.6);
     addWaitingBench(9.2, 17.78, Math.PI, 2.0);
+    addHospitalTrolley(-6.8, 7.2, Math.PI / 2);
+    addHospitalTrolley(12.2, 7.6, 0.15);
     // Customizable period magazines on waiting benches & lobby floor (general issues 13–25)
     addMagazineProp(-4.2, 0.48, 13.72, 0.35, 13);
     addMagazineProp(-3.4, 0.008, 14.3, -0.5, 15);
@@ -5866,9 +6105,9 @@ export function buildZoneWorld(
     // ER Intake / Triage Desk, Props & ER-78 Log
     addDesk(13.8, 22.8, Math.PI, true);
     addChair(13.8, 23.6, Math.PI);
-    addRotaryPhone(13.25, 0.83, 22.75, 0.2);
-    addNoteProp('note_er_trauma', 'ER-78 // Locked Exterior Ambulance Bay Order', 14.1, 0.83, 22.8, -0.15);
-    addBatteryProp('bat_er', 14.45, 0.83, 22.65);
+    addRotaryPhone(13.25, 0.77, 22.75, 0.2);
+    addNoteProp('note_er_trauma', 'ER-78 // Locked Exterior Ambulance Bay Order', 14.1, 0.77, 22.8, -0.15);
+    addBatteryProp('bat_er', 14.45, 0.77, 22.65);
     addStandingBanner(13.2, 17.45, -0.35, 102, 'notice');
     addWaitingBench(11.65, 22.2, Math.PI / 2, 2.2);
     addMagazineProp(11.65, 0.48, 22.05, 0.35, 24);
@@ -5889,12 +6128,15 @@ export function buildZoneWorld(
 
     // Bay 2 (Pediatric/Crash Transfer site)
     addHospitalBed(22.4, 18.0, 0);
+    addIvStand(21.45, 17.5, 0.4);
     addEcgCart(21.4, 17.6, 0.25);
     addMayoInstrumentTray(23.4, 18.1, -0.35);
     addStainDecal(22.4, 0.012, 18.6, 1.5, 1.2, 0.2, 'blood');
 
     // Bay 3 + Scrub Station
     addExamCouch(25.8, 17.9, 0);
+    addIvStand(26.75, 17.5, -0.3);
+    addHospitalTrolley(24.9, 20.8, Math.PI / 2);
     addSinkWithMirror(27.55, 17.8, -Math.PI / 2);
     addMedicalCabinet(27.55, 19.6, -Math.PI / 2);
     addDebrisScatter(21.0, 22.6, 2.4, 6);
@@ -6081,10 +6323,10 @@ export function buildZoneWorld(
     // Interior Furnishings — Triage Nurse Room (x: -4.6..-0.6, z: 4.6..9.6)
     addDesk(-2.6, 8.75, Math.PI, true);
     addChair(-2.6, 7.95, 0);
-    addRotaryPhone(-2.05, 0.83, 8.75, 0.22);
+    addRotaryPhone(-2.05, 0.77, 8.75, 0.22);
     addMedicalCabinet(-4.2, 7.0, Math.PI / 2);
     addFilingCabinet(-1.1, 5.2, 0);
-    addNoteProp('note_reception', 'Admissions & Triage Log (LOG-01)', -2.75, 0.83, 8.72, 0.16);
+    addNoteProp('note_reception', 'Admissions & Triage Log (LOG-01)', -2.75, 0.77, 8.72, 0.16);
     addFramedPoster(-4.48, 1.85, 8.4, Math.PI / 2, 1, 8);
     addCeilingVent(-2.6, 5.75);
 
@@ -6093,8 +6335,8 @@ export function buildZoneWorld(
     addChair(1.75, 7.95, 0);
     addDesk(3.35, 5.4, 0, true);
     addChair(3.35, 6.1, Math.PI);
-    addTypewriter(1.35, 0.83, 8.75, 0.14);
-    addRotaryPhone(2.2, 0.83, 8.75, -0.18);
+    addTypewriter(1.35, 0.77, 8.75, 0.14);
+    addRotaryPhone(2.2, 0.77, 8.75, -0.18);
     addFilingCabinet(4.15, 7.4, -Math.PI / 2);
     addWallCorkboard(4.48, 1.85, 6.6, -Math.PI / 2, 1.25, 0.82, 51);
     addFramedPoster(1.4, 1.85, 4.72, 0, 2, 9);
@@ -6108,11 +6350,11 @@ export function buildZoneWorld(
       'OPD Room Key',
       'Unlocks OPD Exam Suite (West Outpatient Wing)',
       1.85,
-      0.83,
+      0.77,
       8.68,
       'brass_key'
     );
-    addBatteryProp('bat_reception', 3.45, 0.83, 5.45);
+    addBatteryProp('bat_reception', 3.45, 0.77, 5.45);
 
     addFlickerLight(-2.6, 3.35, 7.1, 2.3, 10.5, 1.65, true, {
       circuitId: 'circuit_lobby',
@@ -6153,7 +6395,9 @@ export function buildZoneWorld(
     addHospitalBed(-13.4, 1.25, Math.PI / 2, true);
     addIvStand(-12.2, 0.95);
     addHospitalBed(-13.4, 4.35, Math.PI / 2, true);
+    addIvStand(-12.2, 4.1, 0.3);
     addDiagnosticTrolley(-12.0, 4.85, 0);
+    addHospitalTrolley(-10.1, 4.6, 0);
     addPrivacyCurtainDivider(-11.4, 1.45, 2.0, 0);
     addPrivacyCurtainDivider(-11.4, 4.15, 2.0, 0);
     addPrivacyCurtainDivider(-13.1, 2.85, 2.3, Math.PI / 2);
@@ -6195,13 +6439,13 @@ export function buildZoneWorld(
     root.add(opdChartFrame, opdChart, snellenFrame, snellenFace);
     addCeilingVent(-10.5, 1.55);
 
-    addNoteProp('note_opd', 'OPD Intake Log (LOG-02)', -7.95, 0.83, 3.3, 0.2);
+    addNoteProp('note_opd', 'OPD Intake Log (LOG-02)', -7.95, 0.77, 3.3, 0.2);
     addKeyItemProp(
       'item_ward1_key',
       'Ward 01 Key',
       'Unlocks Ward 01 Male (South-West Wing)',
       -7.35,
-      0.83,
+      0.77,
       3.36,
       'brass_key'
     );
@@ -6246,7 +6490,7 @@ export function buildZoneWorld(
 
     addDesk(9.6, 3.6, -0.15, true);
     addChair(9.6, 4.25, Math.PI);
-    addTypewriter(9.05, 0.83, 3.62, 0.15);
+    addTypewriter(9.05, 0.77, 3.62, 0.15);
     addFloorToCeilingShelves(9.5, 1.15, 2.8, 0, 2.8);
     addFilingCabinet(10.8, 2.4, -Math.PI / 2);
     addWallCorkboard(11.28, 1.85, 3.8, -Math.PI / 2, 1.1, 0.78, 52);
@@ -6255,13 +6499,13 @@ export function buildZoneWorld(
     addDebrisScatter(8.4, 2.8, 1.8, 6);
     addStainDecal(8.5, 0.012, 2.9, 1.3, 1.0, -0.4, 'rust');
 
-    addNoteProp('note_nurses', 'Records Binder (LOG-04)', 9.35, 0.83, 3.55, -0.15);
+    addNoteProp('note_nurses', 'Records Binder (LOG-04)', 9.35, 0.77, 3.55, -0.15);
     addKeyItemProp(
       'item_ward2_key',
       'Ward 02 Key',
       'Unlocks Ward 02 Female (South-East Wing)',
       9.85,
-      0.83,
+      0.77,
       3.48,
       'brass_key'
     );
@@ -6270,7 +6514,7 @@ export function buildZoneWorld(
       'Restricted Wing Key',
       'Unlocks Restricted Forensic Corridor Double Door behind Doctor Rooms',
       10.15,
-      0.83,
+      0.77,
       3.68,
       'brass_key'
     );
@@ -6324,7 +6568,7 @@ export function buildZoneWorld(
     addChair(13.0, 3.15, 0);
     for (const px of [12.5, 12.66, 12.82, 13.4]) {
       const bottle = new THREE.Mesh(track(new THREE.CylinderGeometry(0.036, 0.036, 0.14, 8)), matAmber);
-      bottle.position.set(px, 0.89, 3.9);
+      bottle.position.set(px, 0.83, 3.9);
       root.add(bottle);
     }
     addMedicalCabinet(11.78, 2.65, Math.PI / 2);
@@ -6839,17 +7083,17 @@ export function buildZoneWorld(
     root.add(truckFrame, truckPlate);
     for (const bx of [-11.6, -11.45, -11.32]) {
       const bottle = new THREE.Mesh(track(new THREE.CylinderGeometry(0.036, 0.036, 0.14, 8)), matAmber);
-      bottle.position.set(bx, 0.89, -4.12);
+      bottle.position.set(bx, 0.83, -4.12);
       root.add(bottle);
     }
     addCeilingVent(-12.8, -6.0);
-    addNoteProp('note_medicine', 'Medicine Storage Slip (LOG-07)', -12.1, 0.83, -3.9, 0.15);
+    addNoteProp('note_medicine', 'Medicine Storage Slip (LOG-07)', -12.1, 0.77, -3.9, 0.15);
     addKeyItemProp(
       'item_autopsy_key',
       '2F Surgery OR-1 Passkey',
       'Unlocks 2F Surgery Suite (OR-1 & Room Z) with Keypad 4812',
       -11.55,
-      0.83,
+      0.77,
       -3.9,
       'brass_key'
     );
@@ -6858,7 +7102,7 @@ export function buildZoneWorld(
       '20A Boiler Circuit Fuse',
       'Restores partial power in Basement Boiler Plant & Thorne’s Lab',
       -11.82,
-      0.83,
+      0.77,
       -3.65,
       'fuse'
     );
@@ -6867,11 +7111,11 @@ export function buildZoneWorld(
       '30A Main Relay Fuse',
       'Installs in Rear Doctor Foyer Breaker Cabinet to unlock Restricted Forensic Spine',
       -11.32,
-      0.83,
+      0.77,
       -3.75,
       'fuse'
     );
-    addBatteryProp('bat_med', -12.22, 0.83, -3.72);
+    addBatteryProp('bat_med', -12.22, 0.77, -3.72);
     addFlickerLight(-12.8, 3.35, -4.65, 2.5, 11.5, 1.8, true, {
       circuitId: 'circuit_lobby',
       initialOn: swLobbyOn,
@@ -6943,11 +7187,11 @@ export function buildZoneWorld(
       addDesk(deskX, -4.75, 0, true);
       addChair(deskX, -5.45, 0);
       addChair(deskX - 0.2, -3.85, Math.PI);
-      addRotaryPhone(deskX + 0.5, 0.83, -4.72, 0.25);
+      addRotaryPhone(deskX + 0.5, 0.77, -4.72, 0.25);
       const deskFolder = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.014, 0.32)), matWood);
-      deskFolder.position.set(deskX - 0.1, 0.83, -4.7);
+      deskFolder.position.set(deskX - 0.1, 0.77, -4.7);
       const deskSheet = new THREE.Mesh(track(new THREE.BoxGeometry(0.2, 0.01, 0.27)), matPaper);
-      deskSheet.position.set(deskX - 0.1, 0.838, -4.69);
+      deskSheet.position.set(deskX - 0.1, 0.778, -4.69);
       root.add(deskFolder, deskSheet);
       addExamCouch(dr.x2 - 0.56, -5.65, 0);
       addWallRadiator(dr.x2 - 0.75, -7.32, 0);
@@ -6995,7 +7239,7 @@ export function buildZoneWorld(
       } else if (idx === 2) {
         addMedicalCabinet(dr.x1 + 0.3, -6.6, Math.PI / 2);
         addDiagnosticTrolley(dr.x2 - 1.25, -6.95, 0);
-        addTypewriter(deskX - 0.2, 0.83, -4.75, 0.1);
+        addTypewriter(deskX - 0.2, 0.77, -4.75, 0.1);
         addCustomizableBoard(cx, 1.85, -7.37, 0, 1.74, 1.08, 'chalkboard', 63, {
           hasChalkTray: true,
           withFrame: true,
@@ -7272,12 +7516,12 @@ export function buildZoneWorld(
     // Dual Clinical Charting Desks near North Courtyard Windows
     addDesk(0.35, -15.95, 0, true);
     addChair(0.35, -15.15, Math.PI);
-    addTypewriter(-0.1, 0.83, -16.0, 0.1);
-    addRotaryPhone(0.8, 0.83, -15.95, -0.2);
+    addTypewriter(-0.1, 0.77, -16.0, 0.1);
+    addRotaryPhone(0.8, 0.77, -15.95, -0.2);
 
     addDesk(2.65, -15.95, 0, true);
     addChair(2.65, -15.15, Math.PI);
-    addRotaryPhone(2.2, 0.83, -15.95, 0.22);
+    addRotaryPhone(2.2, 0.77, -15.95, 0.22);
 
     addFilingCabinet(4.45, -16.95, 0);
     addFilingCabinet(5.25, -16.95, 0);
@@ -7642,7 +7886,7 @@ export function buildZoneWorld(
 
     addDesk(-20.6, -15.9, 0, true);
     addChair(-20.6, -16.65, 0);
-    addRotaryPhone(-20.1, 0.83, -15.85, 0.25);
+    addRotaryPhone(-20.1, 0.77, -15.85, 0.25);
     addFilingCabinet(-18.9, -17.45, 0);
     addMedicalCabinet(-21.9, -17.45, 0);
     addWallCorkboard(-20.4, 1.85, -17.88, 0, 1.2, 0.8, 54);
@@ -7842,13 +8086,13 @@ export function buildZoneWorld(
         addIvStand(-6.9, eBedOnSouth ? bay.z2 - 1.4 : bay.z1 + 1.4);
       }
       if (bay.eastNum === 7) {
-        addBatteryProp('bat_patient_wing', -8.88, 0.76, eNsZ - 0.14);
+        addBatteryProp('bat_patient_wing', -8.88, 0.625, eNsZ - 0.14);
         addKeyItemProp(
           'item_prison_key',
           'Prisoner Block Gate Key',
           'Unlocks Detention Block (Standalone Forensic Wing)',
           -8.62,
-          0.76,
+          0.625,
           eNsZ + 0.14,
           'brass_key'
         );
@@ -8000,7 +8244,7 @@ export function buildZoneWorld(
       addWallRadiator(extWallX + (isWest ? 0.18 : -0.18), suiteWinZ, isWest ? Math.PI / 2 : -Math.PI / 2);
       addFramedPoster(suiteCx + (isWest ? -0.9 : 0.9), 1.85, ps.z1 + 0.12, 0, ((ps.num % 3) as 0 | 1 | 2), 22 + ps.num);
       if (ps.num === 3) {
-        addMagazineProp(suiteCx + 1.1, 0.825, ps.z1 + 1.15, -0.25, 8);
+        addMagazineProp(suiteCx + 1.1, 0.765, ps.z1 + 1.15, -0.25, 8);
         addMagazineProp(bedX, 0.694, ps.z2 - 1.6, 0.32, 6);
         addMagazineProp(ps.x1 + 0.95, 0.492, ps.z2 - 1.3, -0.18, 3);
       }
@@ -8059,9 +8303,9 @@ export function buildZoneWorld(
     root.add(coffeeTbl);
     colliders.push({ minX: -28.38, maxX: -26.82, minZ: -9.22, maxZ: -8.38, active: true });
     addDesk(-29.8, -6.5, Math.PI, true);
-    addRotaryPhone(-29.55, 0.83, -6.48, 0.18);
+    addRotaryPhone(-29.55, 0.77, -6.48, 0.18);
     addMagazineProp(-27.6, 0.44, -8.8, 0.32, 20);
-    addMagazineProp(-30.05, 0.83, -6.52, -0.28, 21, true, 15);
+    addMagazineProp(-30.05, 0.77, -6.52, -0.28, 21, true, 15);
     addMagazineProp(-30.6, 0.48, -8.85, 0.15, 25);
     addPlanterBox(-30.9, -6.4);
     addPlanterBox(-24.3, -6.4);
@@ -8194,8 +8438,8 @@ export function buildZoneWorld(
     addChair(-27.2, -39.1, Math.PI);
     addMedicalCabinet(-25.25, -39.6, -Math.PI / 2);
     addDiagnosticTrolley(-28.6, -40.6, 0);
-    addNoteProp('note_inpatient_isolation', 'Isolation Protocol (ISO-12)', -27.35, 0.83, -39.9, 0.14);
-    addBatteryProp('bat_inpatient_iso', -26.82, 0.83, -39.85);
+    addNoteProp('note_inpatient_isolation', 'Isolation Protocol (ISO-12)', -27.35, 0.77, -39.9, 0.14);
+    addBatteryProp('bat_inpatient_iso', -26.82, 0.77, -39.85);
     addStainDecal(-31.9, 0.012, -38.7, 1.25, 0.9, 0.35, 'rust');
     addCeilingVent(-33.4, -38.6);
     addCeilingVent(-26.4, -38.6);
@@ -8630,7 +8874,7 @@ export function buildZoneWorld(
     // Vestibule Check-In Furnishings (repositioned clear of east freight elevator gates!)
     addDesk(-2.25, -3.1, Math.PI / 2, true);
     addChair(-2.72, -3.1, Math.PI / 2);
-    addRotaryPhone(-2.2, 0.83, -2.65, 0.3);
+    addRotaryPhone(-2.2, 0.77, -2.65, 0.3);
     addWallCorkboard(-3.08, 1.85, -3.1, Math.PI / 2, 1.25, 0.82, 55);
     addMedicalCabinet(2.1, -5.58, 0);
     addWaitingBench(-2.1, -0.58, Math.PI, 1.5);
@@ -8698,8 +8942,8 @@ export function buildZoneWorld(
     addDesk(4.8, -13.0, 0, true);
     addChair(4.8, -12.25, Math.PI);
     addChair(5.0, -13.8, 0);
-    addRotaryPhone(5.35, 0.83, -13.0, 0.2);
-    addTypewriter(4.35, 0.83, -13.0, -0.1);
+    addRotaryPhone(5.35, 0.77, -13.0, 0.2);
+    addTypewriter(4.35, 0.77, -13.0, -0.1);
     addFilingCabinet(2.7, -17.35, 0);
     addFilingCabinet(3.9, -17.35, 0);
     addSpecimenShelf(7.3, -12.4, -Math.PI / 2);
@@ -8783,7 +9027,7 @@ export function buildZoneWorld(
     // Stat Lab Charting Desk, Sink & Specimen Shelving
     addDesk(9.6, -21.8, Math.PI, true);
     addChair(9.6, -22.55, 0);
-    addRotaryPhone(10.05, 0.83, -21.8, -0.2);
+    addRotaryPhone(10.05, 0.77, -21.8, -0.2);
     addSinkWithMirror(11.05, -24.0, -Math.PI / 2);
     addDiagnosticTrolley(3.2, -21.55, 0);
     addFBin(10.85, -25.8);
@@ -8857,7 +9101,7 @@ export function buildZoneWorld(
     }
     addDesk(5.8, -29.8, Math.PI, true);
     addChair(5.8, -30.5, 0);
-    addNoteProp('note_radiology_icu', '1F Radiology & ICU Transfer Chart (RAD-ICU)', 5.65, 0.84, -29.8, 0.22);
+    addNoteProp('note_radiology_icu', '1F Radiology & ICU Transfer Chart (RAD-ICU)', 5.65, 0.78, -29.8, 0.22);
     addDiagnosticTrolley(7.4, -36.5, -Math.PI / 2);
 
     // Darkroom Developing Tanks & Red Safelight
@@ -8912,17 +9156,18 @@ export function buildZoneWorld(
     // Central Nursing & Telemetry Station (x = 4.6, z = -47.5)
     addDesk(4.6, -47.5, Math.PI / 2, true);
     addChair(3.85, -47.5, Math.PI / 2);
-    addRotaryPhone(4.6, 0.83, -47.0, 0.25);
+    addRotaryPhone(4.6, 0.77, -47.0, 0.25);
     const telemetryBox = new THREE.Mesh(track(new THREE.BoxGeometry(0.42, 0.34, 0.96)), matDarkMetal);
-    telemetryBox.position.set(4.68, 0.96, -47.62);
+    telemetryBox.position.set(4.68, 0.9, -47.62);
     const telemetryCrt = new THREE.Mesh(
       track(new THREE.PlaneGeometry(0.76, 0.22)),
       track(new THREE.MeshBasicMaterial({ color: 0x164e3f }))
     );
     telemetryCrt.rotation.y = -Math.PI / 2;
-    telemetryCrt.position.set(4.46, 0.98, -47.62);
+    telemetryCrt.position.set(4.46, 0.92, -47.62);
     root.add(telemetryBox, telemetryCrt);
     addDiagnosticTrolley(4.6, -49.2, 0);
+    addHospitalTrolley(6.8, -47.5, 0);
     addSinkWithMirror(2.25, -53.8, Math.PI / 2);
     addMedicalCabinet(2.25, -41.4, Math.PI / 2);
     addFBin(2.35, -54.8);
@@ -9163,35 +9408,39 @@ export function buildZoneWorld(
       addPrivacyCurtainDivider(cx, 5.85, 2.6, Math.PI / 2);
     }
     addIvStand(-6.7, -5.2);
+    addIvStand(-8.9, -5.2, 0.4);
     addIvStand(-2.3, 5.2);
+    addIvStand(1.3, 5.2, -0.3);
     addIvStand(2.1, -5.2);
+    addIvStand(5.7, -5.2, 0.25);
 
     addDesk(8.8, 3.6, -Math.PI / 2, true);
     addOverturnedChair(9.55, 3.6, 0.5);
     addMedicalCabinet(10.35, -4.6, -Math.PI / 2);
     addWheelchair(7.6, -4.2, -0.45);
+    addHospitalTrolley(6.8, -1.2, 0.25);
     addFramedPoster(10.88, 1.88, -0.3, -Math.PI / 2, 0, 19);
     addFramedPoster(10.88, 1.88, 2.5, -Math.PI / 2, 2, 20);
     addDebrisScatter(0, 0, 5.0, 10);
     addStainDecal(-3.8, 0.012, -3.2, 1.4, 1.1, 0.3, 'rust');
     addStainDecal(-15.0, 0.012, -4.2, 1.6, 1.2, 0.6, 'blood');
 
-    addNoteProp('note_ward1', 'Ward 01 Handover (LOG-03)', 8.75, 0.83, 3.25, -Math.PI / 2);
+    addNoteProp('note_ward1', 'Ward 01 Handover (LOG-03)', 8.75, 0.77, 3.25, -Math.PI / 2);
     addKeyItemProp(
       'item_nurses_card',
       'Nurses’ Station Keycard',
       'Unlocks Nurses’ Station Records (East of Reception)',
       8.8,
-      0.83,
+      0.77,
       3.9,
       'keycard'
     );
-    addBatteryProp('bat_ward1', -7.05, 0.76, -6.85);
+    addBatteryProp('bat_ward1', -7.05, 0.625, -6.85);
     // Restricted Ward 01 bays (~25% beds hold 01–12; desk & common floor hold general 13–25)
     addMagazineProp(-8.2, 0.694, -5.75, 0.28, 7);
     addMagazineProp(5.0, 0.694, 5.75, 0.15, 11);
     addMagazineProp(4.2, 0.008, 2.1, -0.65, 16, true, 21);
-    addMagazineProp(8.65, 0.825, 3.62, 0.35, 14);
+    addMagazineProp(8.65, 0.765, 3.62, 0.35, 14);
 
     addBathTubAndSinks(-16.8, -6.4, 0);
     addBathTubAndSinks(-13.8, -6.4, 0);
@@ -9357,13 +9606,17 @@ export function buildZoneWorld(
     addBabyReflectionShadow(11.14, 1.54, 3.92, Math.PI / 2);
 
     addIvStand(-3.5, -5.2);
+    addIvStand(-5.7, 5.2, 0.35);
     addIvStand(0.9, 5.2);
+    addIvStand(4.5, 5.2, -0.25);
     addIvStand(5.3, -5.2);
+    addIvStand(8.9, -5.2, 0.2);
 
     addDesk(-8.8, 3.6, Math.PI / 2, true);
     addChair(-9.55, 3.6, Math.PI / 2);
     addMedicalCabinet(-10.35, -1.6, Math.PI / 2);
     addWheelchair(-7.6, -2.1, 0.45);
+    addHospitalTrolley(-6.8, -1.2, -0.25);
     addFramedPoster(-10.88, 1.88, 0.2, Math.PI / 2, 1, 21);
     addFramedPoster(-10.88, 1.88, 2.5, Math.PI / 2, 0, 22);
     addDebrisScatter(0, 0, 5.0, 10);
@@ -9371,22 +9624,22 @@ export function buildZoneWorld(
     addStainDecal(3.8, 0.012, 3.2, 1.4, 1.1, 0.2, 'rust');
     addStainDecal(15.2, 0.012, -3.5, 1.5, 1.3, -0.4, 'blood');
 
-    addNoteProp('note_ward2', 'Ward 02 Supply Note (LOG-05)', -8.75, 0.83, 3.25, Math.PI / 2);
+    addNoteProp('note_ward2', 'Ward 02 Supply Note (LOG-05)', -8.75, 0.77, 3.25, Math.PI / 2);
     addKeyItemProp(
       'item_med_card',
       'Medicine Storage Keycard',
       'Unlocks Medicine Storage Room 01 (North-West Cross-Corridor)',
       -8.8,
-      0.83,
+      0.77,
       3.9,
       'keycard'
     );
-    addBatteryProp('bat_ward2', 7.05, 0.76, 6.85);
+    addBatteryProp('bat_ward2', 7.05, 0.625, 6.85);
     // Female Ward 02 magazines (issues 16, 20, and 25 — no glamour issues 1–12)
     addMagazineProp(-5.0, 0.694, -5.75, -0.3, 20);
     addMagazineProp(3.8, 0.694, 5.75, 0.42, 25);
     addMagazineProp(-2.4, 0.008, 1.9, 0.55, 16, true, 20);
-    addMagazineProp(-8.65, 0.825, 3.62, -0.3, 25);
+    addMagazineProp(-8.65, 0.765, 3.62, -0.3, 25);
 
     addBathTubAndSinks(13.8, -6.4, 0);
     addBathTubAndSinks(16.8, -6.4, 0);
@@ -9889,7 +10142,7 @@ export function buildZoneWorld(
     addDesk(-15.5, -0.65, Math.PI / 2, true);
     addDesk(-15.5, -2.5, Math.PI / 2, true);
     addChair(-16.45, -1.1, Math.PI / 2);
-    addRotaryPhone(-15.5, 0.83, -2.95, Math.PI / 2);
+    addRotaryPhone(-15.5, 0.77, -2.95, Math.PI / 2);
 
     const crtSpecs: Array<{ z: number; cam: string; sub: string; variant: 'hall' | 'solitary' | 'static' }> = [
       { z: -2.05, cam: 'CAM-01 // HALL', sub: 'CELLS 1-8 CORRIDOR', variant: 'hall' },
@@ -9898,9 +10151,9 @@ export function buildZoneWorld(
     ];
     for (const crt of crtSpecs) {
       const casing = new THREE.Mesh(track(new THREE.BoxGeometry(0.44, 0.42, 0.48)), matDarkMetal);
-      casing.position.set(-15.32, 1.03, crt.z);
+      casing.position.set(-15.32, 0.97, crt.z);
       const bezel = new THREE.Mesh(track(new THREE.BoxGeometry(0.04, 0.36, 0.42)), matTrim);
-      bezel.position.set(-15.54, 1.03, crt.z);
+      bezel.position.set(-15.54, 0.97, crt.z);
       const screen = new THREE.Mesh(
         track(new THREE.PlaneGeometry(0.36, 0.28)),
         track(
@@ -9915,7 +10168,7 @@ export function buildZoneWorld(
         )
       );
       screen.rotation.y = -Math.PI / 2;
-      screen.position.set(-15.565, 1.03, crt.z);
+      screen.position.set(-15.565, 0.97, crt.z);
       root.add(casing, bezel, screen);
     }
 
@@ -9926,13 +10179,13 @@ export function buildZoneWorld(
     addDebrisScatter(-17.8, 0.6, 2.4, 7);
 
     // Required Progression Loot inside Cell Guards Control Booth
-    addNoteProp('note_guards', 'Cell Guards Roster (LOG-06)', -15.4, 0.83, -0.1, -Math.PI / 2);
+    addNoteProp('note_guards', 'Cell Guards Roster (LOG-06)', -15.4, 0.77, -0.1, -Math.PI / 2);
     addKeyItemProp(
       'item_heavy_torch',
       'Heavy Inspection Torch [Q]',
       'High-output inspection beam — toggle with [Q]',
       -15.45,
-      0.83,
+      0.77,
       -2.55,
       'torch'
     );
@@ -10082,6 +10335,8 @@ export function buildZoneWorld(
     addMayoInstrumentTray(-4.1, -2.9, 0.35);
     addMayoInstrumentTray(-0.6, 3.25, -0.4);
     addIvStand(-1.35, 3.25);
+    addIvStand(-6.15, -2.1, -0.3);
+    addHospitalTrolley(-7.8, 0.4, Math.PI / 2);
     addEcgCart(1.25, 1.45, -0.38);
     addSpecimenShelf(-8.5, -7.45, 0);
     addSpecimenShelf(-3.2, -7.45, 0);
@@ -10151,21 +10406,21 @@ export function buildZoneWorld(
     // Room Z Observation Gallery Props (x: +5..+11)
     addDesk(8.2, 2.2, -Math.PI / 2, true);
     addChair(9.05, 2.2, -Math.PI / 2);
-    addTypewriter(8.15, 0.83, 1.72, -Math.PI / 2);
-    addRotaryPhone(8.25, 0.83, 2.68, -1.2);
+    addTypewriter(8.15, 0.77, 1.72, -Math.PI / 2);
+    addRotaryPhone(8.25, 0.77, 2.68, -1.2);
     addFloorToCeilingShelves(10.4, 5.5, 3.6, Math.PI / 2, 2.9);
     addFilingCabinet(10.2, -5.8, -Math.PI / 2);
     addWallCorkboard(10.88, 1.85, 1.8, -Math.PI / 2, 1.35, 0.85, 59);
     addDebrisScatter(8.0, -1.0, 2.4, 6);
 
-    addNoteProp('note_autopsy', 'OR-1 Surgical Scrub Log (1978-OR)', 8.05, 0.83, 2.15, -Math.PI / 2);
-    addNoteProp('note_alvaro_exorcism_1', 'Father Alvaro’s Exorcism Notes — Part I', 8.15, 0.83, 1.88, -Math.PI / 2);
+    addNoteProp('note_autopsy', 'OR-1 Surgical Scrub Log (1978-OR)', 8.05, 0.77, 2.15, -Math.PI / 2);
+    addNoteProp('note_alvaro_exorcism_1', 'Father Alvaro’s Exorcism Notes — Part I', 8.15, 0.77, 1.88, -Math.PI / 2);
     addKeyItemProp(
       'item_mortuary_key',
       'Mortuary 01 Key',
       'Unlocks Mortuary 01 (Beyond B1-East 1974 Sealed Wall)',
       8.35,
-      0.83,
+      0.77,
       2.4,
       'brass_key'
     );
@@ -10675,8 +10930,8 @@ export function buildZoneWorld(
     addMayoInstrumentTray(15.05, -10.65, 0.3);
     addStainDecal(16.0, 0.012, -10.1, 2.0, 1.5, 0.2, 'blood');
     addDesk(11.8, -11.1, 0, true);
-    addNoteProp('note_thorne_diary', 'Dr. Thorne’s Hidden Diary (1976–1978)', 11.48, 0.84, -11.05, 0.2);
-    addNoteProp('note_thorne_ledger', 'Dr. Thorne’s Surgical Ledger (1976-Delta)', 12.14, 0.84, -11.08, -0.15);
+    addNoteProp('note_thorne_diary', 'Dr. Thorne’s Hidden Diary (1976–1978)', 11.48, 0.78, -11.05, 0.2);
+    addNoteProp('note_thorne_ledger', 'Dr. Thorne’s Surgical Ledger (1976-Delta)', 12.14, 0.78, -11.08, -0.15);
     addDebrisScatter(13.2, -5.8, 2.2, 6);
 
     const shopBench = new THREE.Mesh(track(new THREE.BoxGeometry(0.86, 0.88, 2.4)), matWood);
@@ -11226,13 +11481,13 @@ export function buildZoneWorld(
     addStainDecal(-59.5, 0.012, -2.8, 2.0, 1.5, 0.3, 'rust');
     addStainDecal(-65.5, 0.012, 4.2, 2.2, 1.6, -0.25, 'rust');
 
-    addNoteProp('note_mortuary', 'Mortuary Register (LOG-09)', -69.35, 0.83, 5.55, Math.PI);
+    addNoteProp('note_mortuary', 'Mortuary Register (LOG-09)', -69.35, 0.77, 5.55, Math.PI);
     addKeyItemProp(
       'item_cold_key',
       'Cold Storage Key',
       'Unlocks Cold Storage (-18°C)',
       -68.65,
-      0.83,
+      0.77,
       5.6,
       'brass_key'
     );
@@ -11292,13 +11547,13 @@ export function buildZoneWorld(
     addStainDecal(-59.8, 0.012, 12.6, 1.7, 1.4, 0.5, 'blood');
     addDebrisScatter(-66.0, 14.0, 2.2, 6);
 
-    addNoteProp('note_cold_storage', 'Final Clearance (LOG-10)', -63.35, 0.83, 13.6, 0);
+    addNoteProp('note_cold_storage', 'Final Clearance (LOG-10)', -63.35, 0.77, 13.6, 0);
     addKeyItemProp(
       'item_exit_key',
       'Main Entrance Exit Key',
       'Return to Floor 1X South Entrance Doors to Finish',
       -62.65,
-      0.83,
+      0.77,
       13.6,
       'brass_key'
     );
@@ -11832,13 +12087,13 @@ export function buildZoneWorld(
       [-1.1, -7.2],
     ]) {
       addDesk(dx, dz, 0, true);
-      addChair(dx, dz - 0.72, 0);
-      addTypewriter(dx + 0.12, 0.82, dz, 0.1);
+      addExecutiveChair(dx, dz - 0.8, 0);
+      addTypewriter(dx + 0.12, 0.76, dz, 0.1);
     }
     addFilingCabinet(-7.1, -3.4, Math.PI / 2);
     addFilingCabinet(-7.1, -6.0, Math.PI / 2);
     addWallCorkboard(-7.36, 1.82, -7.9, Math.PI / 2, 1.5, 0.9, 60);
-    addBatteryProp('bat_2f_admin', -5.3, 0.84, -7.25);
+    addBatteryProp('bat_2f_admin', -5.3, 0.78, -7.25);
 
     // Records & Billing Archive (x: +1.6..+9.0, z: -13.0..-2.0) + 2F Large Staff Freight Lift Landing (x: +9.0..+12.8, z: -13.0..-9.2)
     addWall(1.6, -13.0, 9.0, -13.0, 3.6, matTealPeelWall);
@@ -12100,8 +12355,8 @@ export function buildZoneWorld(
     addFloorToCeilingShelves(3.5, -9.1, 2.8, Math.PI / 2, 3.0);
     addFloorToCeilingShelves(6.8, -9.1, 2.8, Math.PI / 2, 3.0);
     addDesk(5.1, -11.4, 0, true);
-    addNoteProp('note_2f_records', 'LOG-13 // Unbilled Ward Transfers', 5.05, 0.84, -11.38, 0.25);
-    addNoteProp('note_2f_superintendent', 'LOG-18 // Transfer Order [REDACTED]', 4.65, 0.84, -11.35, -0.2);
+    addNoteProp('note_2f_records', 'LOG-13 // Unbilled Ward Transfers', 5.05, 0.78, -11.38, 0.25);
+    addNoteProp('note_2f_superintendent', 'LOG-18 // Transfer Order [REDACTED]', 4.65, 0.78, -11.35, -0.2);
     addFilingCabinet(8.55, -7.0, -Math.PI / 2);
     addOverturnedChair(5.3, -7.4, -0.7);
     addDebrisScatter(5.1, -7.8, 2.5, 7);
@@ -12134,10 +12389,10 @@ export function buildZoneWorld(
     dirRug.position.set(-3.0, 0.012, -12.6);
     root.add(dirRug);
     addDesk(-3.0, -13.2, 0, true);
-    addChair(-3.0, -14.1, 0);
-    addRotaryPhone(-3.6, 0.84, -13.15, 0.2);
-    addNoteProp('note_2f_director', 'LOG-16 // Director’s Tape Memorandum', -3.05, 0.84, -13.18, -0.15);
-    addBatteryProp('bat_2f_director', -2.32, 0.84, -13.25);
+    addExecutiveChair(-3.0, -14.1, 0);
+    addRotaryPhone(-3.6, 0.78, -13.15, 0.2);
+    addNoteProp('note_2f_director', 'LOG-16 // Director’s Tape Memorandum', -3.05, 0.78, -13.18, -0.15);
+    addBatteryProp('bat_2f_director', -2.32, 0.78, -13.25);
     addPigeonholeRack(-7.15, -12.5, Math.PI / 2, 2.4, 2.1);
     addFilingCabinet(1.15, -12.5, -Math.PI / 2);
 
@@ -12171,6 +12426,7 @@ export function buildZoneWorld(
     addRoomPlaque(15.0, 2.78, 5.36, Math.PI, 'OB / DELIVERY', 'NURSERY');
     addWaitingBench(11.6, 4.85, Math.PI, 2.0);
     addWaitingBench(19.2, 4.85, Math.PI, 2.0);
+    addHospitalTrolley(14.5, 1.2, 0.15);
     addMagazineProp(11.55, 0.48, 4.85, 0.2, 14);
     addMagazineProp(19.25, 0.48, 4.85, -0.35, 22);
     for (const rx of [12.0, 17.2]) {
@@ -12228,28 +12484,28 @@ export function buildZoneWorld(
     addIvStand(13.1, -3.5);
     addOverturnedChair(10.2, -4.4, 0.5);
     addStainDecal(12.4, 0.012, -4.2, 1.4, 1.1, 0.25, 'blood');
-    addNoteProp('note_204_visitation', 'Sleep Suite 204 After-Hours Visitation Log (1976)', 10.95, 0.84, -6.54, 0.15);
-    addNoteProp('note_alvaro_exorcism_2', 'Father Alvaro’s Exorcism Notes — Part II', 11.45, 0.84, -6.66, -0.22);
+    addNoteProp('note_204_visitation', 'Sleep Suite 204 After-Hours Visitation Log (1976)', 10.95, 0.78, -6.54, 0.15);
+    addNoteProp('note_alvaro_exorcism_2', 'Father Alvaro’s Exorcism Notes — Part II', 11.45, 0.78, -6.66, -0.22);
 
     // Office 2 (Dr. Kessler)
     addDesk(15.8, -6.6, 0, true);
     addChair(15.8, -7.5, 0);
     addExamCouch(14.5, -3.8, 0);
     addFilingCabinet(17.7, -7.8, -Math.PI / 2);
-    addBatteryProp('bat_2f_psych', 16.2, 0.84, -6.5);
+    addBatteryProp('bat_2f_psych', 16.2, 0.78, -6.5);
 
     // Office 3 (Dr. Mercer)
     addDesk(20.5, -6.6, 0, true);
     addChair(20.5, -7.5, 0);
     addExamCouch(21.9, -3.8, 0);
     addMedicalCabinet(19.0, -7.9, 0);
-    addNoteProp('note_2f_psychiatry', 'LOG-14 // Dr. Mercer’s EEG Notes', 20.25, 0.84, -6.55, 0.2);
+    addNoteProp('note_2f_psychiatry', 'LOG-14 // Dr. Mercer’s EEG Notes', 20.25, 0.78, -6.55, 0.2);
     addKeyItemProp(
       'item_2f_director_key',
       'Suite 203 Nursing Admin Brass Key',
       'Unlocks Nursing Administration (Suite 203, Floor 2X)',
       21.05,
-      0.84,
+      0.78,
       -6.62,
       'brass_key'
     );
@@ -12367,6 +12623,7 @@ export function buildZoneWorld(
     // Labor & Delivery Bay (x: +9.0..+18.5)
     addHospitalBed(12.2, 10.6, Math.PI / 2, true);
     addIvStand(11.1, 9.6);
+    addIvStand(13.3, 9.6, -0.35);
     addEcgCart(11.2, 11.7, 0.35);
     addMayoInstrumentTray(13.5, 11.4, -0.3);
     addPrivacyCurtainDivider(14.5, 10.5, 3.2, Math.PI / 2);
@@ -12400,11 +12657,11 @@ export function buildZoneWorld(
     }
     addDesk(24.6, 6.7, Math.PI, true);
     addChair(24.6, 7.55, 0);
-    addNoteProp('note_ob_nursery', '2F OB & Newborn Nursery — Unclaimed Crib 4 Register (OB-76D)', 24.3, 0.84, 6.72, 0.18);
-    addBatteryProp('bat_2f_ob', 24.95, 0.84, 6.65);
+    addNoteProp('note_ob_nursery', '2F OB & Newborn Nursery — Unclaimed Crib 4 Register (OB-76D)', 24.3, 0.78, 6.72, 0.18);
+    addBatteryProp('bat_2f_ob', 24.95, 0.78, 6.65);
     addMagazineProp(12.25, 0.694, 10.55, 0.35, 25);
     addMagazineProp(14.1, 0.008, 9.6, -0.7, 16);
-    addMagazineProp(24.64, 0.83, 6.66, 0.22, 20);
+    addMagazineProp(24.64, 0.77, 6.66, 0.22, 20);
     addMagazineProp(22.6, 0.008, 10.8, 0.9, 20, true, 16);
     addSinkWithMirror(26.88, 7.5, -Math.PI / 2);
 
@@ -12693,8 +12950,8 @@ export function buildZoneWorld(
 
     addDesk(-14.2, -0.75, 0, true);
     addChair(-14.2, -1.48, 0);
-    addRotaryPhone(-14.65, 0.84, -0.72, 0.25);
-    addServiceBell(-13.7, 0.84, -0.68);
+    addRotaryPhone(-14.65, 0.78, -0.72, 0.25);
+    addServiceBell(-13.7, 0.78, -0.68);
     addFilingCabinet(-17.45, -1.25, Math.PI / 2);
 
     // 3-gang switch bank mounted on open east airlock wall (clear of desk & chair)
@@ -12808,8 +13065,8 @@ export function buildZoneWorld(
     addPigeonholeRack(4.6, -1.65, 0, 2.2, 2.1);
     addDebrisScatter(-1.5, 4.0, 3.5, 9);
     addStainDecal(-5.2, 0.012, 6.8, 1.8, 1.3, 0.4, 'rust');
-    addMagazineProp(-2.25, 0.83, 5.62, 0.4, 24);
-    addMagazineProp(2.58, 0.83, 5.95, -0.35, 21, true, 16);
+    addMagazineProp(-2.25, 0.77, 5.62, 0.4, 24);
+    addMagazineProp(2.58, 0.77, 5.95, -0.35, 21, true, 16);
     addMagazineProp(-4.2, 0.008, 8.6, 0.75, 15);
     addMagazineProp(-5.6, 0.48, 9.75, -0.2, 25);
 
@@ -12841,9 +13098,9 @@ export function buildZoneWorld(
     addWall(-3.2, -9.5, -1.5, -9.5, 3.6, matTealPeelWall);
 
     addDesk(-5.9, -3.2, Math.PI, true);
-    addRotaryPhone(-6.4, 0.84, -3.15, 0.2);
-    addNoteProp('note_2f_ward2b', 'LOG-15 // Ward 2B Seclusion Roster', -5.75, 0.84, -3.18, -0.15);
-    addBatteryProp('bat_2f_wards', -5.15, 0.84, -3.25);
+    addRotaryPhone(-6.4, 0.78, -3.15, 0.2);
+    addNoteProp('note_2f_ward2b', 'LOG-15 // Ward 2B Seclusion Roster', -5.75, 0.78, -3.18, -0.15);
+    addBatteryProp('bat_2f_wards', -5.15, 0.78, -3.25);
     addDesk(-6.0, -6.2, 0, true);
     addChair(-6.0, -7.0, 0);
     addMedicalCabinet(-9.95, -4.0, Math.PI / 2);
@@ -13046,7 +13303,7 @@ export function buildZoneWorld(
     addFloorToCeilingShelves(18.2, -15.0, 4.4, Math.PI / 2, 2.9);
     addFloorToCeilingShelves(20.8, -15.0, 4.4, Math.PI / 2, 2.9);
     addDesk(19.5, -17.0, 0, true);
-    addBatteryProp('bat_mw_linen', 19.5, 0.84, -17.0);
+    addBatteryProp('bat_mw_linen', 19.5, 0.78, -17.0);
 
     // East wall into Hydrotherapy Bay (open archway at z = -10.0)
     addWall(21.5, -18.0, 21.5, -11.2, 3.6, matTileWall);
@@ -13099,6 +13356,9 @@ export function buildZoneWorld(
       addHospitalBed(bx, 8.2, Math.PI, true);
       addIvStand(bx + 1.15, 0.65);
     }
+    addIvStand(10.1, 7.6, 0.4);
+    addIvStand(17.5, 7.6, -0.3);
+    addHospitalTrolley(19.6, 4.2, Math.PI / 2);
     addPrivacyCurtainDivider(11.05, 0.2, 2.4, Math.PI / 2);
     addPrivacyCurtainDivider(14.75, 0.2, 2.4, Math.PI / 2);
     addPrivacyCurtainDivider(11.05, 8.2, 2.4, Math.PI / 2);
@@ -13113,9 +13373,9 @@ export function buildZoneWorld(
     addNightstand(14.75, -1.25, 0);
     // Alternating mixed-gender garment folds on Ward 2A nightstands & subtle IR clue
     const garmentA = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.06, 0.2)), matCobalt);
-    garmentA.position.set(11.05, 0.78, -1.25);
+    garmentA.position.set(11.05, 0.645, -1.25);
     const garmentB = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.06, 0.2)), matCreamPanel);
-    garmentB.position.set(14.75, 0.78, -1.25);
+    garmentB.position.set(14.75, 0.645, -1.25);
     root.add(garmentA, garmentB);
     addTippedGurney(12.2, 4.3, 0.28);
     addWheelchair(16.4, 4.6, -1.2);
@@ -13776,8 +14036,8 @@ export function buildZoneWorld(
     }
     addDesk(9.6, 7.6, Math.PI / 2, true);
     addChair(8.8, 7.6, Math.PI / 2);
-    addRotaryPhone(9.65, 0.78, 7.2, Math.PI / 2);
-    addBatteryProp('bat_b1e_receiving', 9.55, 0.8, 8.02);
+    addRotaryPhone(9.65, 0.77, 7.2, Math.PI / 2);
+    addBatteryProp('bat_b1e_receiving', 9.55, 0.77, 8.02);
     addPalletCrateStack(16.9, 5.2, 0.08, 2, 'cream');
     addPalletCrateStack(17.1, 7.4, -0.06, 2, 'wood');
     addPalletCrateStack(9.6, 4.4, 0.14, 1, 'teal');
@@ -14087,17 +14347,17 @@ export function buildZoneWorld(
     addDesk(-5.0, -6.4, 0, true);
     addChair(-5.0, -5.5, 0);
     const readerBase = new THREE.Mesh(track(new THREE.BoxGeometry(0.56, 0.14, 0.46)), matDarkMetal);
-    readerBase.position.set(-5.32, 0.84, -6.45);
+    readerBase.position.set(-5.32, 0.78, -6.45);
     const readerHood = new THREE.Mesh(track(new THREE.BoxGeometry(0.48, 0.44, 0.36)), matMetal);
-    readerHood.position.set(-5.32, 1.12, -6.5);
+    readerHood.position.set(-5.32, 1.06, -6.5);
     const readerScreen = new THREE.Mesh(
       track(new THREE.PlaneGeometry(0.36, 0.28)),
       track(new THREE.MeshBasicMaterial({ color: 0x3b4a3e }))
     );
-    readerScreen.position.set(-5.32, 1.12, -6.316);
+    readerScreen.position.set(-5.32, 1.06, -6.316);
     root.add(readerBase, readerHood, readerScreen);
-    addNoteProp('note_b1e_manifest', 'Microfilm Transfer Manifest (INV-78)', -4.65, 0.79, -6.36, -0.18);
-    addBatteryProp('bat_b1e_vault', -4.35, 0.8, -6.55);
+    addNoteProp('note_b1e_manifest', 'Microfilm Transfer Manifest (INV-78)', -4.65, 0.77, -6.36, -0.18);
+    addBatteryProp('bat_b1e_vault', -4.35, 0.77, -6.55);
 
     // 5D. Decommissioned Equipment & Gurney Yard (x: -20.0..-10.0, z: -12.0..-2.6)
     addWall(-20.0, -2.6, -15.95, -2.6, 3.6, matPrisonWall);
@@ -14684,8 +14944,8 @@ export function buildZoneWorld(
     addDesk(-5.6, 10.6, 0, true);
     addChair(-5.6, 11.45, 0);
     addFloorToCeilingShelves(-4.4, 7.6, 2.2, -Math.PI / 2, 2.6);
-    addNoteProp('note_3f_chapel', 'VESTRY-79 // Father Alvaro’s Final Prayer', -5.75, 0.84, 10.55, 0.22);
-    addBatteryProp('bat_3f_chapel', -5.25, 0.84, 10.62);
+    addNoteProp('note_3f_chapel', 'VESTRY-79 // Father Alvaro’s Final Prayer', -5.75, 0.78, 10.55, 0.22);
+    addBatteryProp('bat_3f_chapel', -5.25, 0.78, 10.62);
     addFramedPoster(-13.86, 1.88, 9.2, Math.PI / 2, 0, 63);
 
     // Medical Reference Library (x: 8.6..16.0, z: 5.0..13.5)
@@ -14861,8 +15121,8 @@ export function buildZoneWorld(
     root.add(boardTbl);
     colliders.push({ minX: -10.9, maxX: -9.1, minZ: -7.05, maxZ: -2.55, active: true });
     for (const cz of [-6.3, -5.3, -4.3, -3.3]) {
-      addChair(-11.35, cz, Math.PI / 2);
-      addChair(-8.65, cz, -Math.PI / 2);
+      addExecutiveChair(-11.35, cz, Math.PI / 2);
+      addExecutiveChair(-8.65, cz, -Math.PI / 2);
     }
     addNoteProp('note_3f_boardroom', 'BOARD-79 // Morbidity & Ethics Minutes', -10.1, 0.79, -3.25, -0.2);
     addFramedPoster(-13.86, 1.9, -4.8, Math.PI / 2, 0, 42);
@@ -14883,9 +15143,9 @@ export function buildZoneWorld(
     recRug.position.set(-0.5, 0.012, -4.6);
     root.add(recRug);
     addDesk(2.2, -3.6, -Math.PI / 2, true);
-    addChair(3.0, -3.6, -Math.PI / 2);
-    addTypewriter(2.2, 0.83, -3.5, -Math.PI / 2);
-    addRotaryPhone(2.25, 0.83, -4.1, -Math.PI / 2);
+    addExecutiveChair(3.0, -3.6, -Math.PI / 2);
+    addTypewriter(2.2, 0.77, -3.5, -Math.PI / 2);
+    addRotaryPhone(2.25, 0.77, -4.1, -Math.PI / 2);
     addWaitingBench(-5.1, -4.8, Math.PI / 2, 2.4);
     addPlanterBox(-4.6, -1.3);
     addPlanterBox(3.6, -1.3);
@@ -14925,24 +15185,24 @@ export function buildZoneWorld(
     suptRug.position.set(-0.5, 0.012, -12.6);
     root.add(suptRug);
     addDesk(-0.5, -13.2, 0, true);
-    addChair(-0.5, -14.1, 0);
-    addChair(-1.4, -12.2, Math.PI);
-    addChair(0.4, -12.2, Math.PI);
-    addRotaryPhone(-1.1, 0.84, -13.15, 0.2);
+    addExecutiveChair(-0.5, -14.1, 0);
+    addExecutiveChair(-1.4, -12.2, Math.PI);
+    addExecutiveChair(0.4, -12.2, Math.PI);
+    addRotaryPhone(-1.1, 0.78, -13.15, 0.2);
     addFloorToCeilingShelves(-5.4, -12.5, 2.6, Math.PI / 2, 2.8);
     addFilingCabinet(4.4, -11.4, -Math.PI / 2);
     addFilingCabinet(4.4, -13.6, -Math.PI / 2);
-    addNoteProp('note_3f_supt_office', 'EXEC-301 // Superintendent’s Executive Ledger', -0.55, 0.84, -13.18, -0.14);
+    addNoteProp('note_3f_supt_office', 'EXEC-301 // Superintendent’s Executive Ledger', -0.55, 0.78, -13.18, -0.14);
     addKeyItemProp(
       'item_3f_quarters_key',
       'Superintendent’s Quarters Key',
       'Unlocks Supt. Dr. Thorne’s Private Living Quarters (3F North)',
       0.22,
-      0.84,
+      0.78,
       -13.22,
       'brass_key'
     );
-    addBatteryProp('bat_3f_supt', 0.65, 0.84, -13.25);
+    addBatteryProp('bat_3f_supt', 0.65, 0.78, -13.25);
     addFramedPoster(4.86, 1.92, -12.5, -Math.PI / 2, 2, 68);
 
     // Superintendent's Private Living Quarters (Locked behind swing_3f_quarters_door)
@@ -15016,8 +15276,8 @@ export function buildZoneWorld(
     mHeadboard.position.set(-11.4, 0.64, -19.48);
     root.add(mBedFrame, mMattress, mQuilt, mHeadboard);
     colliders.push({ minX: -12.3, maxX: -10.5, minZ: -19.55, maxZ: -17.3, active: true });
-    addNightstand(-10.1, -19.2, 0);
-    addNightstand(-12.7, -19.2, 0);
+    addNightstand(-10.1, -19.2, 0, false);
+    addNightstand(-12.7, -19.2, 0, false);
     addFramedPoster(-13.86, 1.88, -17.6, Math.PI / 2, 1, 70);
     addMagazineProp(-11.15, 0.64, -18.05, 0.28, 15);
     addMagazineProp(-10.1, 0.76, -19.22, -0.2, 20);
@@ -15326,8 +15586,8 @@ export function buildZoneWorld(
     colliders.push({ minX: 11.25, maxX: 15.15, minZ: -9.08, maxZ: -8.35, active: true });
     addCeilingConduit(9.5, -2.5, 16.0, -2.5, 3.4);
     addDesk(14.8, -1.8, -Math.PI / 2, true);
-    addNoteProp('note_3f_machine_room', 'ELEV-3F // Hoist & HVAC Penthouse Log', 14.82, 0.84, -1.75, -0.3);
-    addBatteryProp('bat_3f_machine', 14.78, 0.84, -2.25);
+    addNoteProp('note_3f_machine_room', 'ELEV-3F // Hoist & HVAC Penthouse Log', 14.82, 0.78, -1.75, -0.3);
+    addBatteryProp('bat_3f_machine', 14.78, 0.78, -2.25);
 
     // --------------------------------------------------------------------------
     // F. 3F WEATHERED 1984 DECAY DECALS, SCATTERED CLUTTER & MOODY LIGHTING
@@ -15779,9 +16039,9 @@ export function buildZoneWorld(
     addChair(-2.5, -6.65, 0);
     addFilingCabinet(-0.45, -7.8, -Math.PI / 2);
     addWallCorkboard(-4.86, 1.85, -5.8, Math.PI / 2, 1.35, 0.85, 62);
-    addNoteProp('note_3f_supervisor', 'SUPV-3F // Night Shift Staffing Audit', -2.55, 0.84, -5.75, 0.14);
+    addNoteProp('note_3f_supervisor', 'SUPV-3F // Night Shift Staffing Audit', -2.55, 0.78, -5.75, 0.14);
     addFramedPoster(-0.14, 1.88, -4.6, -Math.PI / 2, 0, 77);
-    addMagazineProp(-2.1, 0.83, -5.82, 0.22, 23);
+    addMagazineProp(-2.1, 0.77, -5.82, 0.22, 23);
 
     // Clean Linen Closet (-5.0..0.0, 2.2..9.0)
     addFloorToCeilingShelves(-4.5, 5.6, 2.4, Math.PI / 2, 2.8);
@@ -15796,7 +16056,7 @@ export function buildZoneWorld(
       { num: 304, x: -15.5, z: 5.6, bedZ: 7.2, deskZ: 4.2, north: false },
     ]) {
       addHospitalBed(bunk.x - 1.5, bunk.bedZ, bunk.north ? 0 : Math.PI, true);
-      addNightstand(bunk.x + 0.1, bunk.bedZ, bunk.north ? 0 : Math.PI);
+      addNightstand(bunk.x + 0.1, bunk.bedZ, bunk.north ? 0 : Math.PI, false);
       addDesk(bunk.x + 1.4, bunk.deskZ, bunk.north ? Math.PI : 0, true);
       addChair(bunk.x + 1.4, bunk.north ? bunk.deskZ - 0.8 : bunk.deskZ + 0.8, bunk.north ? 0 : Math.PI);
       addBoardedWindow(bunk.x, 1.85, bunk.north ? -8.88 : 8.88, bunk.north ? 0 : Math.PI, 1.8, 1.45);
@@ -15817,13 +16077,13 @@ export function buildZoneWorld(
     addWallGluedPoster(-18.908, 1.56, 4.7, Math.PI / 2, 52, { w: 0.44, h: 0.58, tiltZ: 0.04 });
     addWallGluedPoster(-13.25, 1.68, 8.908, Math.PI, 53, { w: 0.5, h: 0.66, tiltZ: -0.025 });
 
-    addNoteProp('note_3f_resident_diary', 'RES-302 // Resident’s Margin Diary', -14.1, 0.84, -4.18, -0.2);
-    addBatteryProp('bat_3f_bunk304', -14.1, 0.84, 4.18);
+    addNoteProp('note_3f_resident_diary', 'RES-302 // Resident’s Margin Diary', -14.1, 0.78, -4.18, -0.2);
+    addBatteryProp('bat_3f_bunk304', -14.1, 0.78, 4.18);
     // Period magazines in Bunk Rooms 301–304 (restricted 01–12 in Bunk 302 only; general 13–25 on desks in 301/304)
-    addMagazineProp(-7.1, 0.825, -4.2, -0.25, 14);
+    addMagazineProp(-7.1, 0.765, -4.2, -0.25, 14);
     addMagazineProp(-17.0, 0.694, -6.95, -0.35, 1);
     addMagazineProp(-15.8, 0.008, -5.8, 0.65, 10, true, 2);
-    addMagazineProp(-14.0, 0.825, 4.2, 0.38, 19);
+    addMagazineProp(-14.0, 0.765, 4.2, 0.38, 19);
 
     // --------------------------------------------------------------------------
     // NORTH CROSS CORRIDOR: 2-BED STAFF QUARTERS WING (Rooms 311–314, z: -26.2..-9.0)
@@ -15891,10 +16151,8 @@ export function buildZoneWorld(
       const midZ = (r2.zMin + r2.zMax) * 0.5;
       const outerX = r2.isEast ? r2.xMax : r2.xMin;
       const winRot = r2.isEast ? -Math.PI / 2 : Math.PI / 2;
-      addHospitalBed(midX - 1.35, r2.zMin + 1.35, 0, true);
-      addNightstand(midX - 0.25, r2.zMin + 0.85, 0);
-      addHospitalBed(midX + 1.35, r2.zMin + 1.35, 0, true);
-      addNightstand(midX + 2.45, r2.zMin + 0.85, 0);
+      addBunkBed(midX - 0.35, r2.zMin + 0.96, Math.PI, true);
+      addNightstand(midX + 1.25, r2.zMin + 0.65, 0, false);
       addDesk(midX, r2.zMax - 0.9, Math.PI, true);
       addChair(midX, r2.zMax - 1.72, 0);
       addFilingCabinet(r2.isEast ? r2.xMax - 0.65 : r2.xMin + 0.65, r2.zMax - 0.72, winRot);
@@ -15909,13 +16167,13 @@ export function buildZoneWorld(
         { w: 0.44, h: 0.6, tiltZ: -0.035 }
       );
       if (r2.id === 312) {
-        addMagazineProp(midX - 1.35, 0.694, r2.zMin + 1.55, 0.35, 3);
-        addMagazineProp(midX + 0.2, 0.825, r2.zMax - 0.9, -0.25, 2);
+        addMagazineProp(midX - 0.35, 0.7, r2.zMin + 0.96, 0.35, 3);
+        addMagazineProp(midX + 0.2, 0.765, r2.zMax - 0.9, -0.25, 2);
         addMagazineProp(midX - 0.8, 0.008, midZ + 0.3, 0.7, 9);
       } else if (r2.id === 311) {
-        addMagazineProp(midX + 0.2, 0.825, r2.zMax - 0.9, -0.25, 18);
+        addMagazineProp(midX + 0.2, 0.765, r2.zMax - 0.9, -0.25, 18);
       } else if (r2.id === 314) {
-        addMagazineProp(midX + 0.2, 0.825, r2.zMax - 0.9, 0.22, 23);
+        addMagazineProp(midX + 0.2, 0.765, r2.zMax - 0.9, 0.22, 23);
       }
     }
 
@@ -16011,18 +16269,14 @@ export function buildZoneWorld(
       const midZ = (d4.zMin + d4.zMax) * 0.5;
       const outerX = d4.isEast ? d4.xMax : d4.xMin;
       const winRot = d4.isEast ? -Math.PI / 2 : Math.PI / 2;
-      // 4 Staff Beds (2 North, 2 South) + Privacy Curtains + Nightstands
-      addHospitalBed(midX - 1.55, d4.zMin + 1.35, 0, true);
-      addNightstand(midX - 0.55, d4.zMin + 0.85, 0);
-      addPrivacyCurtainDivider(midX + 0.05, d4.zMin + 1.35, 2.0, Math.PI / 2);
-      addHospitalBed(midX + 1.55, d4.zMin + 1.35, 0, true);
-      addNightstand(midX + 2.55, d4.zMin + 0.85, 0);
+      // 2 Bunk Beds (4 Sleeping Berths Total: 1 North, 1 South) + Nightstands
+      addBunkBed(midX, d4.zMin + 0.96, Math.PI, true);
+      addNightstand(midX - 1.55, d4.zMin + 0.65, 0, false);
+      addNightstand(midX + 1.55, d4.zMin + 0.65, 0, false);
 
-      addHospitalBed(midX - 1.55, d4.zMax - 1.35, Math.PI, true);
-      addNightstand(midX - 0.55, d4.zMax - 0.85, Math.PI);
-      addPrivacyCurtainDivider(midX + 0.05, d4.zMax - 1.35, 2.0, Math.PI / 2);
-      addHospitalBed(midX + 1.55, d4.zMax - 1.35, Math.PI, true);
-      addNightstand(midX + 2.55, d4.zMax - 0.85, Math.PI);
+      addBunkBed(midX, d4.zMax - 0.96, 0, true);
+      addNightstand(midX - 1.55, d4.zMax - 0.65, Math.PI, false);
+      addNightstand(midX + 1.55, d4.zMax - 0.65, Math.PI, false);
 
       addMedicalCabinet(d4.isEast ? d4.xMin + 0.65 : d4.xMax - 0.65, d4.zMin + 1.2, winRot);
       addBoardedWindow(outerX + (d4.isEast ? -0.12 : 0.12), 1.85, midZ, winRot, 2.0, 1.5);
@@ -16030,11 +16284,11 @@ export function buildZoneWorld(
       addWallGluedPoster(midX - 1.2, 1.68, d4.zMin + 0.092, 0, northPosterSlot, { w: 0.46, h: 0.62, tiltZ: 0.03 });
       addWallGluedPoster(midX + 1.4, 1.65, d4.zMax - 0.092, Math.PI, 44 + ((d4.id + 4) % 10), { w: 0.48, h: 0.64, tiltZ: -0.03 });
       if (d4.id === 316) {
-        addMagazineProp(midX - 1.55, 0.694, d4.zMin + 1.55, 0.25, 4);
-        addMagazineProp(midX + 1.55, 0.694, d4.zMax - 1.55, -0.4, 6);
+        addMagazineProp(midX - 0.1, 0.7, d4.zMin + 0.96, 0.25, 4);
+        addMagazineProp(midX + 0.15, 0.7, d4.zMax - 0.96, -0.4, 6);
         addMagazineProp(midX, 0.008, midZ + 0.25, 0.72, 11, true, 5);
       } else if (d4.id === 320) {
-        addMagazineProp(midX - 1.55, 0.694, d4.zMin + 1.55, 0.2, 17);
+        addMagazineProp(midX, 0.7, d4.zMin + 0.96, 0.2, 17);
         addMagazineProp(midX, 0.008, midZ + 0.25, 0.55, 24);
       }
       if (d4.fellows) {
@@ -16103,33 +16357,33 @@ export function buildZoneWorld(
 
       // Private Attending Bed + Nightstands (North Half)
       addHospitalBed(midX - 0.85, doc.zMin + 1.45, 0, true);
-      addNightstand(midX + 0.35, doc.zMin + 0.85, 0);
+      addNightstand(midX + 0.35, doc.zMin + 0.85, 0, false);
       addFloorToCeilingShelves(doc.isEast ? doc.xMax - 0.5 : doc.xMin + 0.5, doc.zMin + 1.55, 2.2, winRot, 2.7);
 
       // Mahogany Executive Desk + Brass Banker's Lamp + Chair + Rotary Phone (South Half)
       addDesk(midX + 0.35, doc.zMax - 1.45, Math.PI, true);
       addChair(midX + 0.35, doc.zMax - 2.3, 0);
       addChair(midX - 1.25, doc.zMax - 1.2, Math.PI / 3);
-      addRotaryPhone(midX - 0.15, 0.84, doc.zMax - 1.42, Math.PI - 0.25);
+      addRotaryPhone(midX - 0.15, 0.78, doc.zMax - 1.42, Math.PI - 0.25);
       const lampBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.11, 0.13, 0.04, 10)), matBrass);
-      lampBase.position.set(midX + 0.95, 0.84, doc.zMax - 1.42);
+      lampBase.position.set(midX + 0.95, 0.78, doc.zMax - 1.42);
       const lampArm = new THREE.Mesh(track(new THREE.CylinderGeometry(0.016, 0.016, 0.32, 8)), matBrass);
-      lampArm.position.set(midX + 0.95, 1.0, doc.zMax - 1.42);
+      lampArm.position.set(midX + 0.95, 0.94, doc.zMax - 1.42);
       const lampShade = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.12, 0.14)), matBankerShade);
-      lampShade.position.set(midX + 0.95, 1.17, doc.zMax - 1.42);
+      lampShade.position.set(midX + 0.95, 1.11, doc.zMax - 1.42);
       root.add(lampBase, lampArm, lampShade);
 
       addBoardedWindow(outerX + (doc.isEast ? -0.12 : 0.12), 1.85, midZ, winRot, 2.1, 1.55);
       addFramedPoster(midX - 0.85, 1.9, doc.zMin + 0.14, 0, 0, doc.posterA);
       addFramedPoster(midX + 0.2, 1.9, doc.zMax - 0.14, Math.PI, 2, doc.posterB);
       if (doc.id === 319) {
-        addMagazineProp(midX + 0.38, 0.825, doc.zMax - 1.48, 0.28, 5, true, 8);
+        addMagazineProp(midX + 0.38, 0.765, doc.zMax - 1.48, 0.28, 5, true, 8);
         addMagazineProp(midX - 0.85, 0.694, doc.zMin + 1.65, -0.32, 7);
         addMagazineProp(midX - 0.4, 0.015, midZ, 0.55, 12);
       } else if (doc.id === 317) {
-        addMagazineProp(midX + 0.38, 0.825, doc.zMax - 1.48, 0.22, 19);
+        addMagazineProp(midX + 0.38, 0.765, doc.zMax - 1.48, 0.22, 19);
       } else if (doc.id === 318) {
-        addMagazineProp(midX + 0.38, 0.825, doc.zMax - 1.48, -0.3, 22);
+        addMagazineProp(midX + 0.38, 0.765, doc.zMax - 1.48, -0.3, 22);
       }
     }
 
@@ -16464,8 +16718,8 @@ export function buildZoneWorld(
     addIndustrialRack(17.2, 5.4, -Math.PI / 2, 3.2, true);
     addIndustrialRack(17.2, 9.4, -Math.PI / 2, 3.2, true);
     addDesk(15.6, 10.8, Math.PI, true);
-    addNoteProp('note_3f_narcotics_vault', 'VAULT-II // Schedule II Seizure Register', 15.45, 0.84, 10.78, 0.14);
-    addBatteryProp('bat_3f_vault', 15.95, 0.84, 10.82);
+    addNoteProp('note_3f_narcotics_vault', 'VAULT-II // Schedule II Seizure Register', 15.45, 0.78, 10.78, 0.14);
+    addBatteryProp('bat_3f_vault', 15.95, 0.78, 10.82);
 
     // ==========================================================================
     // GRAND 1980s MEDICAL AMPHITHEATER & LECTURE AUDITORIUM (18.0..38.0, -12.0..12.0)
